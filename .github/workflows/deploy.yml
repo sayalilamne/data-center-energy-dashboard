@@ -19,16 +19,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Stage static site
-        run: |
-          mkdir -p _site
-          cp -R index.html .nojekyll _site/
-          # add project/ and assets/ here as they are created
-          [ -d project ] && cp -R project _site/ || true
-          [ -d assets ] && cp -R assets _site/ || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ./_site
+          path: ./dist
 
   deploy:
     needs: build
