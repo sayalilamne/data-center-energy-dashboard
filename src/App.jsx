@@ -1,129 +1,135 @@
-import { useMemo } from 'react'
-import CombinedSankey from './components/CombinedSankey'
-import {
-  computeElectricityFlow,
-  computeWaterFlow,
-  computeDLCFlow,
-  ELECTRICAL_NODE_COLUMN,
-  WATER_NODE_COLUMN,
-  WATER_SHARED_ROW,
-  DLC_NODE_COLUMN,
-  DLC_SHARED_ROW,
-  MAX_DEPTH,
-  TIER_BANDS,
-} from './lib/flowModel'
-import designTokens from './data/designTokens.json'
-import coefficients from './data/coefficients.json'
+import { useEffect, useMemo, useState } from 'react'
+import { SITE_DEFAULTS, STRATEGIES, compute, withStrategy } from './lib/model'
+import Stepper, { STEPS } from './components/Stepper'
+import Stage, { Scene, toScene } from './components/Stage'
+import InputsBar from './components/InputsBar'
+import { Kpis, Results } from './components/Summary'
+import FlowChart from './components/FlowChart'
 
-const LEGEND = [
-  { label: 'Electrical energy', unit: 'MW', color: designTokens['flow-primary'] },
-  { label: 'Water', unit: 'gal / yr', color: designTokens['flow-water-1'] },
-  { label: 'Direct liquid cooling', unit: 'MW-thermal', color: designTokens['flow-dlc-1'] },
-  { label: 'Conversion loss', unit: '', color: designTokens['flow-tertiary'] },
-]
+const REPO = 'https://github.com/sayalilamne/data-center-energy-dashboard'
+const EMPTY = { base: SITE_DEFAULTS, sim: SITE_DEFAULTS }
+const fromHash = () => STEPS.find(([id]) => '#' + id === location.hash)?.[0] ?? null
 
 export default function App() {
-  const electricalFlow = useMemo(() => computeElectricityFlow(coefficients), [])
-  const waterFlow = useMemo(() => computeWaterFlow(coefficients), [])
-  const dlcFlow = useMemo(() => computeDLCFlow(coefficients), [])
+  const [step, setStep] = useState(fromHash)
+  const [scenarios, setScenarios] = useState(EMPTY)
+  const [active, setActive] = useState('base')
+  const base = useMemo(() => compute(scenarios.base), [scenarios.base])
+  const sim = useMemo(() => compute(scenarios.sim), [scenarios.sim])
+  const full = step === 'dashboard'
 
-  const tracks = useMemo(
-    () => [
-      {
-        data: electricalFlow,
-        nodeColumn: ELECTRICAL_NODE_COLUMN,
-        width: 640,
-        label: 'Electrical',
-        unit: 'MW',
-        accentVar: '--flow-primary',
-      },
-      {
-        data: waterFlow,
-        nodeColumn: WATER_NODE_COLUMN,
-        sharedRow: WATER_SHARED_ROW,
-        width: 220,
-        label: 'Water',
-        unit: 'gal/yr',
-        accentVar: '--flow-water-1',
-      },
-      {
-        data: dlcFlow,
-        nodeColumn: DLC_NODE_COLUMN,
-        sharedRow: DLC_SHARED_ROW,
-        width: 220,
-        label: 'Direct Liquid Cooling',
-        unit: 'MW-th',
-        accentVar: '--flow-dlc-1',
-      },
-    ],
-    [electricalFlow, waterFlow, dlcFlow],
-  )
+  useEffect(() => {
+    const sync = () => setStep(fromHash())
+    addEventListener('popstate', sync)
+    return () => removeEventListener('popstate', sync)
+  }, [])
+
+  const select = (id) => {
+    if (id !== step) { history.pushState(null, '', '#' + id); setStep(id) }
+    if (full && id === 'dashboard') toScene(0)
+    else scrollTo({ top: 0, behavior: 'instant' })
+  }
+  const update = (key, next) => setScenarios((s) => ({ ...s, [key]: next }))
+  const example = () => {
+    setScenarios({ base: withStrategy(SITE_DEFAULTS, 'air'), sim: withStrategy(SITE_DEFAULTS, 'd2c') })
+    setActive('sim')
+  }
+  const reset = () => { setScenarios(EMPTY); setActive('base') }
 
   return (
-    <div
-      className="min-h-screen w-full flex flex-col items-center px-4 py-10 sm:px-8"
-      style={{ background: 'var(--bg-base)', color: 'var(--text-primary)' }}
-    >
-      <div className="w-full max-w-6xl">
-        {/* Header */}
-        <header className="mb-8 text-center">
-          <div
-            className="text-[11px] font-semibold uppercase tracking-[0.22em] mb-3"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            Hyperscale AI Data Center · California · CAISO
-          </div>
-          <h1 className="serif text-3xl sm:text-4xl font-bold leading-tight">
-            How 100 Megawatts Flows to the Chip
-          </h1>
-          <p
-            className="mt-4 text-sm leading-relaxed max-w-2xl mx-auto"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Electricity, water and coolant traced from the utility grid down to individual GPUs, TPUs and CPUs.
-            Three flows share row alignment by facility tier, but each keeps its own honest scale — megawatts,
-            gallons per year and thermal megawatts are different physical quantities, so ribbon widths compare
-            only <span style={{ fontStyle: 'italic' }}>within</span> a flow, never across.
-          </p>
-
-          {/* Legend */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            {LEGEND.map((item) => (
-              <div key={item.label} className="flex items-center gap-2">
-                <span
-                  className="inline-block rounded-full"
-                  style={{ width: 11, height: 11, background: item.color }}
-                />
-                <span className="text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
-                  {item.label}
-                </span>
-                {item.unit && (
-                  <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                    {item.unit}
-                  </span>
-                )}
-              </div>
-            ))}
+    <main className={full ? 'full' : ''}>
+      <div className="lift" inert={full ? '' : undefined}>
+        <header className="hero">
+          <div className="wrap">
+            <h1>Energy &amp; Resource Flow Dashboard</h1>
+            <p className="sub">100 MW AI data center, California</p>
+            <p className="lede">Compare two cooling designs and see how each one changes the power, water and heat moving through the facility.</p>
           </div>
         </header>
-
-        {/* Diagram card */}
-        <div
-          className="rounded-2xl p-4 sm:p-7"
-          style={{
-            background: 'var(--bg-panel)',
-            boxShadow: '0 1px 2px rgba(26,20,32,0.04), 0 12px 40px -12px rgba(26,20,32,0.14)',
-            border: '1px solid var(--line-hairline)',
-          }}
-        >
-          <CombinedSankey tracks={tracks} maxDepth={MAX_DEPTH} height={860} tierBands={TIER_BANDS} />
-        </div>
-
-        <footer className="mt-6 text-center text-[11px]" style={{ color: 'var(--text-muted)' }}>
-          Hover any ribbon for its value. Model &amp; assumptions:
-          <span style={{ color: 'var(--text-secondary)' }}> workbook/DataCenter_Flow_Model.xlsx</span> · Phase 1
-        </footer>
       </div>
-    </div>
+      <Stepper step={step} onSelect={select} compact={full} />
+
+      {step === 'instructions' && (
+        <section className="panel wrap" key="instructions">
+          <h2>How to use it</h2>
+          <ol className="three nums">
+            <li><h3>Set the baseline</h3><p>Open the dashboard and choose the cooling strategy and site you are starting from.</p></li>
+            <li><h3>Set the simulation</h3><p>Switch tabs and choose the design you want to test. Drag the sliders to fine-tune it.</p></li>
+            <li><h3>Compare</h3><p>The charts and flowchart update as you go. Select any box in the flowchart for details.</p></li>
+          </ol>
+          <button className="btn" onClick={() => select('dashboard')}>Open the dashboard</button>
+        </section>
+      )}
+
+      {step === 'scope' && (
+        <section className="panel wrap" key="scope">
+          <h2>Scope and assumptions</h2>
+          <div className="three">
+            <div><h3>What is covered</h3><p>Everything from the utility connection and on-site power to the processors, then the heat and water leaving the campus.</p></div>
+            <div><h3>What stays fixed</h3><p>100 MW of IT load in California on the CAISO grid. Every megawatt of electricity that enters leaves as heat, either reused or rejected outdoors.</p></div>
+            <div><h3>What it is</h3><p>An illustrative steady-state model built on published industry ranges. It is not measured data or a site design.</p></div>
+          </div>
+        </section>
+      )}
+
+      {full && (
+        <Stage key="dashboard" bar={<InputsBar {...{ scenarios, active, setActive, update }} onExample={example} onReset={reset} />}>
+          <Scene title="Executive summary" next={[1, 'Simulation results']}><Kpis base={base} sim={sim} /></Scene>
+          <Scene title="Simulation results" next={[2, 'Flowchart']}><Results base={base} sim={sim} /></Scene>
+          <Scene title="Flowchart" dark><FlowChart base={base} sim={sim} /></Scene>
+        </Stage>
+      )}
+
+      {step === 'method' && (
+        <section className="panel wrap" key="method">
+          <h2>How it is calculated</h2>
+          <div className="four">
+            <div><h3>PUE</h3><p>Total facility power ÷ IT power. Cooling power scales with workload, climate and heat rejection method. Electrical losses are added stage by stage.</p></div>
+            <div><h3>WUE</h3><p>Annual cooling water ÷ annual IT energy. It falls when more heat is reused, because less has to be evaporated.</p></div>
+            <div><h3>Heat</h3><p>Total electricity = heat reused + heat rejected. Reused heat is the chosen share of the heat captured.</p></div>
+            <div><h3>Carbon</h3><p>Grid electricity × 0.225 kg CO₂ per kWh. Solar and battery power count as carbon-free.</p></div>
+          </div>
+          <h3 className="gap">Cooling strategies compared</h3>
+          <div className="table-scroll"><table className="strategies">
+            <thead><tr><th>Strategy</th><th>Liquid capture</th><th>PUE*</th><th>WUE (L/kWh)</th><th>Heat grade</th><th>Max density</th><th>Heat reuse</th></tr></thead>
+            <tbody>{Object.entries(STRATEGIES).map(([k, { name, table: t }]) => (
+              <tr key={k}>
+                <th>{name}{k === 'd2c' && ' (base)'}{k === scenarios.base.strategy && <i className="tag b">Baseline</i>}{k === scenarios.sim.strategy && <i className="tag s">Simulation</i>}</th>
+                <td>{t.capture}</td><td>{t.pue}</td><td>{t.wue}</td><td>{t.grade}</td><td>{t.density}</td><td>{t.reuse}</td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+          <p className="foot">*Representative values. The dashboard gives 1.07 for immersion under base conditions, because the 99.99% reliability tier adds standby and UPS losses.</p>
+        </section>
+      )}
+
+      {step === 'limits' && (
+        <section className="panel wrap two" key="limits">
+          <div>
+            <h2>Limitations</h2>
+            <ul className="list">
+              <li>Results are annual averages. Hourly weather, load and grid carbon are not modeled.</li>
+              <li>The source workbook models direct-to-chip cooling. The other three strategies are scaled from it to match the comparison table.</li>
+              <li>Heat reuse limits, the processor mix and the split between heat uses are illustrative assumptions.</li>
+              <li>The model does not check whether a workload’s rack density suits the chosen cooling strategy.</li>
+              <li>Costs, construction time and embodied carbon are outside the scope.</li>
+            </ul>
+          </div>
+          <div>
+            <h2>Sources</h2>
+            <ul className="list src">
+              <li><b>ASHRAE TC 9.9</b> Thermal Guidelines; Liquid Cooling Guidelines (2021)</li>
+              <li><b>Lawrence Berkeley National Laboratory</b> US Data Center Energy Usage Report (2016)</li>
+              <li><b>The Green Grid</b> PUE and WUE metric white papers</li>
+              <li><b>Uptime Institute</b> Tier Standard: Topology</li>
+              <li><b>CAISO and US EPA</b> Grid fuel mix; eGRID emission factors (2023)</li>
+              <li><b>California Energy Commission</b> Building Climate Zones</li>
+              <li><b>RenewIT Project</b> Green Data Centres (2016)</li>
+            </ul>
+            <p className="links"><a className="btn" href={REPO} target="_blank" rel="noopener">View the code on GitHub</a></p>
+          </div>
+        </section>
+      )}
+    </main>
   )
 }
