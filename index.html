@@ -6,38 +6,43 @@
 <title>Sayali Lamne — Inside a 100 MW AI Data Center</title>
 <meta name="description" content="Follow 114.58 MW of electricity through a 100 MW AI data center until it leaves as heat: an interactive, scroll-drawn Sankey diagram by Sayali Lamne.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,300;0,400;0,600;0,700;1,700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
 <style>
 :root{--coral:#E8735A;--verm:#DD5F4A;--blue:#6FAEE3;--ice:#B5D8F3;--rose:#D4576C;--amber:#EFA24C;--peach:#EDB56B;--lav:#A691D8;
  color-scheme:dark;--bg:#07060c;--ink:#eeeaf4;--mute:#a39cb0;--line:rgba(255,255,255,.12);--glass:rgba(34,30,44,.6);--glassb:rgba(255,255,255,.14);--cardbg:rgba(24,20,32,.78);--photo:#2a2631}
-/* ivory intro panel defines its own warm palette locally */
-.hero{--bg:#f6f3ee;--ink:#23201d;--mute:#6f6a64;--glass:rgba(255,255,255,.72);--glassb:rgba(0,0,0,.08);--photo:#dcd7d0}
+/* the white intro panel uses the palette of sayalilamne.com */
+.hero{--bg:#fff;--ink:#111;--mute:#6b6b6b;--photo:#d9d9d9;--accent:#db634c}
 body,nav{transition:background .7s ease,color .7s ease}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden}
 @keyframes drop{from{opacity:0;translate:0 -12px}}
-@keyframes rise{from{opacity:0;translate:0 22px}}
-@keyframes cue{0%,100%{transform:scaleY(.4);transform-origin:top}50%{transform:scaleY(1)}}
-/* ---- IVORY INTRO (hero): one solid fixed panel; slides up on scroll ---- */
-.hero{position:fixed;inset:0;z-index:5;background:var(--bg);color:var(--ink);overflow:hidden;will-change:transform}
-nav{position:absolute;inset:0 0 auto 0;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,56px);z-index:6;font-family:Raleway,sans-serif;font-weight:300;animation:drop 1s cubic-bezier(.2,.7,.2,1) .25s backwards}
-nav b{font-weight:300;font-size:20px;letter-spacing:.02em}
-nav div{display:flex;gap:clamp(14px,2.4vw,34px);font-size:16px}
-nav a{color:var(--ink);text-decoration:none;opacity:.82}nav a:hover{color:var(--coral);opacity:1}
-.intro{position:absolute;left:clamp(20px,5vw,96px);bottom:clamp(92px,15vh,148px);width:min(430px,42vw);z-index:4;animation:rise 1.2s cubic-bezier(.2,.7,.2,1) .5s backwards}
-.photo{width:clamp(128px,11vw,172px);aspect-ratio:3/4;background:var(--photo);border-radius:3px;margin-bottom:24px}
-.intro h1{font-size:clamp(25px,2.4vw,36px);line-height:1.04;margin:0 0 11px;font-weight:600;letter-spacing:-.01em}
-.intro h1 .nm{white-space:nowrap}
-.intro h1 .cr{font-weight:300;font-size:.47em;letter-spacing:.02em;color:var(--mute);white-space:nowrap}
-.intro .tag{font:600 clamp(12px,1vw,14px) Inter,sans-serif;letter-spacing:.01em;margin:0 0 15px;color:var(--ink)}
-.intro .bio{font:300 13px/1.6 Inter,sans-serif;color:var(--mute);margin:0;max-width:36ch}
-/* quotation block — About-me editorial style */
-.quote{position:absolute;right:clamp(36px,8vw,130px);top:45%;transform:translateY(-50%);width:min(430px,40vw);margin:0;z-index:4;font:italic 300 clamp(18px,1.95vw,28px)/1.42 Raleway,Georgia,serif;color:#4a453f;text-align:center;animation:rise 1.4s cubic-bezier(.2,.7,.2,1) .8s backwards}
-.quote .qm{color:#cdc6ba;font-size:1.8em;line-height:0;font-family:Georgia,serif}
-.quote .ql{vertical-align:-.42em;margin-right:.04em}.quote .qr{vertical-align:-.1em;margin-left:.02em}
+/* ---- INTRO (hero): one solid fixed panel that slides up on scroll. Type follows the Research & Thought Leadership page ---- */
+@keyframes cine{from{opacity:0;transform:translateY(28px);filter:blur(8px)}}
+@keyframes unveil{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+.hero{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:Raleway,sans-serif;overflow:hidden;will-change:transform;-webkit-font-smoothing:antialiased}
+nav{flex:none;height:80px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,96px);font-weight:300;animation:drop 1s cubic-bezier(.2,.7,.2,1) .1s backwards}
+nav b{flex:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--ink);font-weight:300;font-size:clamp(15px,1.25vw,18px);line-height:1;letter-spacing:.06em;text-indent:.06em}
+nav div{display:flex;gap:clamp(14px,1.8vw,26px);font-size:clamp(15px,1.25vw,18px);letter-spacing:.03em}
+nav a{color:var(--ink);text-decoration:none;white-space:nowrap;transition:color .2s}nav a:hover,nav a:focus-visible{color:var(--accent)}
+/* left: photo + text. right: quote, centred vertically on that whole block */
+.lead{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,57fr) minmax(0,43fr);column-gap:clamp(56px,8vw,150px);align-content:end;align-items:center;padding:0 clamp(44px,8vw,150px) clamp(20px,4.5vh,48px) clamp(20px,5vw,96px)}
+.lead>.intro>*{animation:cine 1.6s cubic-bezier(.16,1,.3,1) var(--d,.3s) backwards}
+.lead>.intro>.photo{animation:unveil 1.6s cubic-bezier(.77,0,.18,1) .2s backwards}
+.photo{width:clamp(160px,min(13.75vw,24.5vh),215px);aspect-ratio:3/4;background:var(--photo);margin-bottom:clamp(16px,2.8vh,28px)}
+.intro h1{font-size:clamp(42px,min(5vw,9vh),90px);font-weight:700;line-height:.95;letter-spacing:-.03em;margin:0 0 clamp(10px,1.7vh,18px);white-space:nowrap}
+.intro h1 .cr{font-weight:300;font-size:clamp(13px,1.111vw,20px);letter-spacing:.01em}
+.intro .tag{font-size:clamp(16px,1.528vw,27px);font-weight:600;line-height:1.3;color:#333;margin:0 0 clamp(8px,1.4vh,14px)}
+.intro .bio{font-size:clamp(16px,1.25vw,22px);font-weight:300;line-height:1.45;color:#2e2e2e;margin:0;max-width:28em}
+/* quotation: same marks as the About me page */
+.quote{justify-self:center;margin:0;max-width:17em;font-size:clamp(19px,1.944vw,35px);font-style:italic;font-weight:700;line-height:1.35;text-align:center;text-wrap:balance;color:#333;animation:cine 1.6s cubic-bezier(.16,1,.3,1) .9s backwards}
+.quote .end{white-space:nowrap}
+/* zero-width anchors, so each mark hangs right beside the first / last word without shifting the centred text */
+.quote .qm{position:relative;display:inline-block;width:0;height:0;font:700 clamp(58px,5.972vw,106px)/1 Raleway,sans-serif;color:#d2d2d2;user-select:none}
+.quote .qm::before{position:absolute}
+.quote .ql::before{content:'\201C';right:.07em;top:-.47em}.quote .qr::before{content:'\201D';left:.07em;top:-.4em}
 /* black ribbon */
-.ribbon{position:absolute;inset:auto 0 0 0;background:#0a0a0c;color:#f4f2ee;padding:19px 16px 16px;text-align:center;z-index:5}
+.ribbon{flex:none;background:#0a0a0c;color:#f4f2ee;padding:19px 16px 16px;text-align:center;z-index:5}
 .ribbon .rib-a{margin:0;font:300 clamp(13px,1.25vw,17px) Raleway,sans-serif;letter-spacing:.01em;opacity:.9}
 .ribbon .rib-b{margin:4px 0 0;font:600 clamp(13px,1.25vw,17px) Raleway,sans-serif;letter-spacing:.02em}
 .ribbon .rib-c{margin:9px 0 0;font:500 10px Inter,sans-serif;letter-spacing:.28em;opacity:.6}
@@ -119,14 +124,12 @@ svg.focus .nd.in{opacity:.25}svg.focus .nd.in.on{opacity:1}
 .legend i{width:16px;height:6px;border-radius:3px;opacity:.75}
 @media(max-width:760px){
  #parts{display:none}
- /* hero becomes a normal scrolling column: nav top, intro+quote+ribbon stacked to the bottom */
- .hero{position:relative;height:auto;min-height:100svh;display:flex;flex-direction:column;overflow:visible;animation:none}
- nav{position:relative;height:60px}nav div{gap:12px;font-size:13px}
- .intro{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;margin:auto 22px 0;animation:none}
- .photo{width:108px;margin-bottom:14px}
- .intro h1{font-size:clamp(23px,7vw,32px)}.intro h1 .cr{display:block;font-size:.5em;white-space:normal;margin-top:4px}
- .quote{position:relative;left:auto;right:auto;top:auto;transform:none;width:auto;margin:26px 22px 22px;text-align:left;font-size:clamp(17px,5vw,23px);animation:none}
- .quote .ql{vertical-align:-.3em}
+ /* the intro becomes a normal page section, stacked */
+ .hero{position:relative;min-height:100svh;overflow:visible}
+ nav{height:60px;padding:0 16px;gap:8px}nav b{font-size:13px;width:32px;height:32px}nav div{gap:9px;font-size:11px;letter-spacing:0}
+ .lead{flex:1 0 auto;grid-template-columns:1fr;row-gap:44px;padding:28px 20px 40px}
+ .intro h1{white-space:normal}.intro h1 .nm{display:block}.intro h1 .cr{display:block;font-size:15px;margin-top:8px}.intro h1 .cr i{display:none}
+ .quote{font-size:19px;padding:10px 34px 0}
  .ribbon{position:relative;padding:18px 16px 16px}
  .stage{position:relative;left:auto;top:auto!important;width:95vw;margin:46px auto 0;z-index:2}
  .startline{display:none}
@@ -136,22 +139,24 @@ svg.focus .nd.in{opacity:.25}svg.focus .nd.in.on{opacity:1}
  .band{font-size:7px;letter-spacing:.06em}
  html,body{overflow-x:clip}
 }
-@media(prefers-reduced-motion:reduce){.hero,nav,.intro,.quote{animation:none}.arrows i,.scrollhint>span{animation:none}.chip,.nd,.lk,.halo,.notes{transition:none}}
+@media(prefers-reduced-motion:reduce){nav,.lead>.intro>*,.lead>.intro>.photo,.quote{animation:none}.arrows i,.scrollhint>span{animation:none}.chip,.nd,.lk,.halo,.notes{transition:none}}
 </style>
 </head>
 <body>
 <canvas id="parts" aria-hidden="true"></canvas>
 
-<!-- ============ IVORY EDITORIAL INTRO (slides up to reveal the dark Sankey) ============ -->
+<!-- ============ WHITE EDITORIAL INTRO (slides up to reveal the dark Sankey) ============ -->
 <div class="hero" id="hero">
  <nav><b>SL</b><div><a href="#">Home</a><a href="https://sayalilamne.com/projects/">Projects</a><a href="https://sayalilamne.com/projects/research-leadership/">Research</a><a href="https://heyzine.com/flip-book/a7caad5571.html" target="_blank" rel="noopener">Architectural Portfolio</a><a href="https://sayalilamne.com/about/">About me</a></div></nav>
+ <div class="lead">
  <div class="intro">
   <div class="photo" id="photo" aria-label="Portrait placeholder"></div>
-  <h1><span class="nm">Sayali Lamne</span><span class="cr">, CEM, LEED AP BD+C</span></h1>
-  <p class="tag">Energy Infrastructure. Technology. Strategy.</p>
-  <p class="bio">I work at the intersection of the built environment, energy systems, technology, and business strategy — exploring how engineering, data, financial modeling, and emerging technologies can accelerate the global energy transition.</p>
+  <h1 style="--d:.5s"><span class="nm">Sayali Lamne</span><span class="cr"><i style="font-style:normal">, </i>CEM, LEED AP BD+C</span></h1>
+  <p class="tag" style="--d:.65s">Energy Infrastructure. Technology. Strategy.</p>
+  <p class="bio" style="--d:.8s">I am interested in shaping the next generation of energy infrastructure — bringing together engineering, technology, and economic thinking to build systems that are intelligent, resilient, and sustainable.</p>
  </div>
- <blockquote class="quote"><span class="qm ql">&ldquo;</span><span>Building the future of intelligent, resilient, and economically sustainable energy systems</span><span class="qm qr">&rdquo;</span></blockquote>
+ <blockquote class="quote"><span class="qm ql" aria-hidden="true"></span>Building the future of intelligent, resilient, and economically sustainable energy <span class="end">systems<span class="qm qr" aria-hidden="true"></span></span></blockquote>
+ </div>
  <div class="ribbon">
   <p class="rib-a">A closer look at the systems powering AI</p>
   <p class="rib-b">Inside a 100&nbsp;MW AI Data Center</p>
@@ -309,8 +314,8 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const track=document.getElementById('track'),hero=document.getElementById('hero'),notes=document.getElementById('notes'),topnav=document.getElementById('topnav'),startline=document.getElementById('startline');
 const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),easeO=t=>1-Math.pow(1-t,3),easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 // ---- pacing of the opening, in seconds: change these to re-time it ----
-const T_FADE=3,     // text box fades in, centred
- T_HOLD=10,         // it stays in the centre until this moment, then starts to move left by itself
+const T_FADE=2,     // text box fades in, centred
+ T_HOLD=5,          // it stays in the centre until this moment, then starts to move left by itself
  T_SLIDE=2.8,       // how long the move takes
  T_PART=.9,         // particles start this long after the move starts
  T_FLOW=5.5;        // how long they take to gather into the line
