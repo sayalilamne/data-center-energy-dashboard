@@ -67,7 +67,7 @@ export default function FlowChart({ base, sim }) {
       {small && (
         <div className="flow-size">
           <button onClick={() => setZoom(!enlarged)}>{enlarged ? 'Fit to screen' : 'Enlarge'}</button>
-          <span>{enlarged ? 'Scroll sideways to see cooling, water and heat.' : 'Select any box for details.'}</span>
+          {enlarged && <span>Scroll sideways to see cooling, water and heat.</span>}
         </div>
       )}
 
@@ -124,21 +124,14 @@ export default function FlowChart({ base, sim }) {
         </div>
         <p>{view === 'none' ? 'Choose a cooling strategy above and the lines will draw in.'
           : view === 'both' ? 'Colour is the simulation. The faint white band is the baseline.'
-            : `Showing the ${view === 'base' ? 'baseline' : 'simulation'}: ${front.strategy.short}.`} Line thickness is illustrative.</p>
+            : `Showing the ${view === 'base' ? 'baseline' : 'simulation'}: ${front.strategy.short}.`}</p>
       </div>
     </div>
   )
 }
 
 function Note({ id, base, sim, front }) {
-  if (!id) {
-    return (
-      <div className="note" aria-live="polite">
-        <h4>Read the chart</h4>
-        <p>Power and cooling run down to the servers. Heat runs back up. Select any box to see what it does and how the two scenarios compare.</p>
-      </div>
-    )
-  }
+  if (!id) return null // how to read the chart is in the info button beside the title
   const [, , , , val, text, used] = NODES[id]
   const show = (r) => (used && !used(r) ? 'Not used' : val(r))
   return (

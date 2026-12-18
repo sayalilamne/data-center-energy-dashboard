@@ -18,7 +18,6 @@ export function Kpis({ base, sim }) {
           <Kpi key={key} {...{ name, sub, f, unit, good }} b={base?.[key]} s={sim?.[key]} />
         ))}
       </div>
-      <p className="key">Rings show the change from baseline. They fill left for a reduction and right for an increase.</p>
       <p className="finding" aria-live="polite">{finding(base, sim)}</p>
     </>
   )
@@ -36,19 +35,22 @@ export function Results({ base, sim }) {
         <Card title="Carbon from grid power" note="Thousand tonnes of CO₂ a year."><Carbon {...{ base, sim }} /></Card>
         <Card title="Energy and water trade-off" note="Lower left is better. Grey: typical."><Tradeoff {...{ base, sim }} /></Card>
       </Tips>
-      {(base || sim) && <DataTable base={base} sim={sim} />}
+      {(base || sim) && <div className="card"><DataTable base={base} sim={sim} /></div>}
     </>
   )
 }
 
 function finding(b, s) {
+  const hi = (t) => <span className="hi">{t}</span>
   if (!b && !s) return 'Choose a baseline and a simulation to fill in the charts.'
-  if (!b || !s) return `${(b ?? s).strategy.short} needs ${(b ?? s).total.toFixed(0)} MW to run 100 MW of computing. Now choose a ${b ? 'simulation' : 'baseline'} to compare.`
+  if (!b || !s) {
+    const r = b ?? s
+    return <>{r.strategy.short} needs {hi(r.total.toFixed(0) + ' MW')} to run 100 MW of computing. Now choose a {b ? 'simulation' : 'baseline'} to compare.</>
+  }
   const mw = b.total - s.total, w = b.water - s.water
   if (Math.abs(mw) < 0.05 && Math.abs(w) < 0.5 && Math.abs(b.reused - s.reused) < 0.05) return 'Both scenarios give the same result. Change an input to see a difference.'
   const part = (v, unit, d) => `${Math.abs(v).toFixed(d)} ${unit} ${v >= 0 ? 'less' : 'more'}`
-  return `The simulation uses ${part(mw, 'MW', 1)} power and ${part(w, 'million gallons', 0)} of water a year, and reuses ${s.reused.toFixed(1)} MW of heat instead of ${b.reused < 0.05 ? 'none' : b.reused.toFixed(1) + ' MW'}.`
-    .replace(/million gallons (less|more) of water/, (_, x) => `million gallons ${x} water`).replace(/\s+/g, ' ')
+  return <>The simulation uses {hi(part(mw, 'MW', 1))} power and {hi(part(w, 'million gallons', 0))} water a year, and reuses {hi(s.reused.toFixed(1) + ' MW')} of heat instead of {b.reused < 0.05 ? 'none' : hi(b.reused.toFixed(1) + ' MW')}.</>
 }
 
 // Ring segment from r0 to r1, starting at 12 o'clock. Negative shares run to the left.
@@ -115,7 +117,7 @@ function Meter({ diff, tone, on, pts }) {
   )
 }
 
-const Card = ({ title, note, children }) => <figure className="card"><figcaption><h3>{title}</h3><p>{note}</p></figcaption>{children}</figure>
+const Card = ({ title, note, children }) => <figure className="card chart"><figcaption><h3>{title}</h3><p className="sub">{note}</p></figcaption>{children}</figure>
 
 function Tips({ children }) {
   const [tip, setTip] = useState(null)

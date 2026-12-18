@@ -12,12 +12,12 @@ export const LEVELS = [
 ]
 
 export const KINDS = {
-  power: { name: 'Electricity', color: '#EE7752' },
-  supply: { name: 'Cooling supply + water', color: '#7CC4F2' },
-  ret: { name: 'Return water', color: '#3F78CF' },
-  heat: { name: 'Heat', color: '#D13A7E' },
-  reject: { name: 'Heat rejected', color: '#B294EA' },
-  reuse: { name: 'Heat recovered', color: '#F2BC3F' },
+  power: { name: 'Electricity', color: '#f4a582' },
+  supply: { name: 'Cooling supply + water', color: '#92c5de' },
+  ret: { name: 'Return water', color: '#4393c3' },
+  heat: { name: 'Heat', color: '#d6604d' },
+  reject: { name: 'Heat rejected', color: '#b2182b' },
+  reuse: { name: 'Heat recovered', color: '#e0ac2c' },
 }
 
 export const mw = (v) => (v < 0.005 ? '0' : v >= 9.95 ? v.toFixed(1) : v.toFixed(2)) + ' MW'
