@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 
 // id, full label, short label (narrow screens). The full label wraps onto two lines when space is tight.
 export const STEPS = [
-  ['instructions', 'Instructions (How to use it)', 'How to use'],
+  ['overview', 'Overview (Problem, target & solution)', 'Overview'],
   ['scope', 'Scope and assumptions', 'Scope'],
-  ['dashboard', 'Dashboard (Inputs, Executive summary, Simulation results & Flowchart)', 'Dashboard'],
+  ['dashboard', 'Dashboard (Inputs, Results, & Flowchart)', 'Dashboard'],
+  ['recommendation', 'Recommendation & delivery', 'Decision'],
   ['method', 'How it is calculated', 'Method'],
   ['limits', 'Limitations and sources', 'Limits'],
 ]

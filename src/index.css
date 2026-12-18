@@ -297,6 +297,34 @@ tbody tr:last-child > * { border-bottom: 0; }
 .seg button[aria-pressed="true"] { background: #fff; color: #111; font-weight: 600; }
 .seg button:disabled { opacity: 0.35; cursor: default; }
 
+/* ---------- Overview, decision memo and section icons (as in the Grid Operations & Battery Dispatch dashboard) ---------- */
+.hero .lede b { font-weight: 600; color: var(--ink); }
+.ico { width: 1.05em; height: 1.05em; vertical-align: -0.14em; margin-right: 0.42em; color: #6f6b66; flex: none; }
+h2 .ico { width: 0.9em; height: 0.9em; vertical-align: -0.08em; }
+.kpi h3 .ico { width: 21px; height: 21px; vertical-align: -4px; margin-right: 8px; }
+.ico-badge { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f3f1ed; border: 1px solid var(--hairline); color: #55524e; flex: none; }
+.ico-badge .ico { width: 20px; height: 20px; margin: 0; vertical-align: 0; color: inherit; }
+.ov-head { display: flex; align-items: center; gap: 10px; }
+.card.ov small { font: 600 12.5px var(--data); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+.card.ov .num { font-size: clamp(28px, 2.6vw, 40px); margin: 8px 0 12px; }
+.memo-dl { display: grid; grid-template-columns: 9em 1fr; gap: 10px 24px; margin-top: 16px; }
+.memo-dl dt { font: 600 13px/1.6 var(--data); color: var(--mute); }
+.memo-dl dd { margin: 0; }
+.rec { margin-top: 22px; padding: 18px 20px; border-radius: 10px; background: var(--blue-wash); }
+.rec p { margin-top: 6px; }
+.gap-sm { margin-top: 22px; }
+.options { min-width: 760px; }
+.owners { min-width: 860px; }
+.doc-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 clamp(20px, 3vw, 40px); }
+.doc-links a { display: block; padding: 16px 0; color: var(--ink); text-decoration: none; transform-origin: left center; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.doc-links a b { display: block; font: 600 17px/1.35 var(--text-font); }
+.doc-links a .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: #b9b3ac; transition: color 0.25s, text-decoration-color 0.25s; }
+.doc-links a .arr { position: relative; left: 0; top: 0; margin-left: 6px; font-size: 15px; transition: left 0.35s cubic-bezier(0.16, 1, 0.3, 1), top 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s; }
+.doc-links a .d { display: block; margin-top: 4px; font: 400 13px/1.5 var(--data); color: var(--mute); }
+.doc-links a:hover, .doc-links a:focus-visible { transform: scale(1.04); }
+.doc-links a:hover .t, .doc-links a:focus-visible .t { color: var(--accent-ink); text-decoration-color: currentColor; }
+.doc-links a:hover .arr, .doc-links a:focus-visible .arr { color: var(--accent-ink); left: 3px; top: -3px; }
+
 /* ---------- Responsive ---------- */
 /* Body text is 14px on laptops; one step up on large monitors */
 @media (min-width: 1600px) { body { font-size: 15px; } }
@@ -334,6 +362,7 @@ tbody tr:last-child > * { border-bottom: 0; }
   .select select { font-size: 16px; }
   .seg button { padding: 10px 14px; }
   .page-nav .btn { padding: 11px 16px; font-size: 15px; }
+  .memo-dl { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .info:hover::after, .info:focus::after { position: fixed; inset: auto 16px 16px; width: auto; transform: none; }

@@ -6,11 +6,13 @@ import InputsBar from './components/InputsBar'
 import { Kpis, Results } from './components/Summary'
 import FlowChart from './components/FlowChart'
 import Info from './components/Info'
+import Icon from './components/Icons'
+import { Overview, Recommendation, REPO } from './components/Pages'
 
-const REPO = 'https://github.com/sayalilamne/data-center-energy-dashboard'
 const LOGO = import.meta.env.BASE_URL + 'logo.svg'
 const EMPTY = { base: SITE_DEFAULTS, sim: SITE_DEFAULTS }
-const fromHash = () => STEPS.find(([id]) => '#' + id === location.hash)?.[0] ?? 'instructions'
+// '#instructions' was the first page's old name; keep old links working.
+const fromHash = () => (location.hash === '#instructions' ? 'overview' : STEPS.find(([id]) => '#' + id === location.hash)?.[0] ?? 'overview')
 
 export default function App() {
   const [step, setStep] = useState(fromHash)
@@ -18,7 +20,7 @@ export default function App() {
   const [active, setActive] = useState('base')
   const base = useMemo(() => compute(scenarios.base), [scenarios.base])
   const sim = useMemo(() => compute(scenarios.sim), [scenarios.sim])
-  const full = step !== 'instructions'
+  const full = step !== 'overview'
   useSectionMotion(step)
 
   useEffect(() => {
@@ -46,7 +48,7 @@ export default function App() {
             <div>
               <h1>Data Center Energy &amp; Resource Flow – Dashboard</h1>
               <p className="sub">100 MW AI data center, California</p>
-              <p className="lede">Compare two cooling designs and see how each one changes the power, water and heat moving through the facility.</p>
+              <p className="lede"><b>A design screening tool for data center developers and sustainability teams</b> to compare cooling designs before a site is built: how each one changes the power, water and heat moving through a 100 MW AI campus.</p>
             </div>
             <img className="mark" src={LOGO} alt="" width="128" height="128" />
           </div>
@@ -56,18 +58,8 @@ export default function App() {
       {step === 'dashboard' && <InputsBar {...{ scenarios, active, setActive, update }} onExample={example} onReset={reset} />}
 
       <main className="wrap">
-        {step === 'instructions' && (
-          <section className="page" key="instructions">
-            <div className="card">
-              <h2>How to use it</h2>
-              <ol className="how">
-                <li><h3>Set the baseline</h3><p>Open the <b>Dashboard</b> and choose the cooling strategy and site you are starting from.</p></li>
-                <li><h3>Set the simulation</h3><p>Switch to the <b>Simulation</b> tab and choose the design you want to test. Drag the sliders to fine-tune it.</p></li>
-                <li><h3>Compare</h3><p>The <b>Executive summary</b>, <b>Simulation results</b> and <b>Flowchart</b> update as you go. Select any box in the flowchart for details.</p></li>
-              </ol>
-            </div>
-            <div className="page-nav"><span /><button className="btn primary" onClick={() => select('dashboard')}>Open the dashboard <span className="arr" aria-hidden="true">→</span></button></div>
-          </section>
+        {step === 'overview' && (
+          <section className="page" key="overview"><Overview onOpen={() => select('dashboard')} onSelect={select} /></section>
         )}
 
         {step === 'scope' && (
@@ -85,19 +77,23 @@ export default function App() {
         {step === 'dashboard' && (
           <section className="page" key="dashboard">
             <section className="scene">
-              <div className="scene-head"><h2>Executive summary<Info text={'Each ring shows the change from the baseline: it fills left for a reduction and right for an increase.\nChoose a baseline and a simulation in the inputs above, or select Try an example.'} /></h2></div>
+              <div className="scene-head"><h2><Icon name="summary" />Executive summary<Info text={'Each ring shows the change from the baseline: it fills left for a reduction and right for an increase.\nChoose a baseline and a simulation in the inputs above, or select Try an example.'} /></h2></div>
               <div className="card"><Kpis base={base} sim={sim} /></div>
             </section>
             <section className="scene">
-              <div className="scene-head"><h2>Simulation results<Info text={'Baseline is crimson, simulation is blue, and strong blue marks where the two overlap.\nHover over or tap any shape for its exact value. The table at the end lists every result.'} /></h2></div>
+              <div className="scene-head"><h2><Icon name="chart" />Simulation results<Info text={'Baseline is crimson, simulation is blue, and strong blue marks where the two overlap.\nHover over or tap any shape for its exact value. The table at the end lists every result.'} /></h2></div>
               <Results base={base} sim={sim} />
             </section>
             <section className="scene">
-              <div className="scene-head"><h2>Flowchart<Info text={'Power and cooling run down to the servers. Heat runs back up.\nUse the buttons to highlight one type of flow, and select any box to see what it does and how the two scenarios compare. Line thickness is illustrative.'} /></h2></div>
+              <div className="scene-head"><h2><Icon name="flow" />Flowchart<Info text={'Power and cooling run down to the servers. Heat runs back up.\nUse the buttons to highlight one type of flow, and select any box to see what it does and how the two scenarios compare. Line thickness is illustrative.'} /></h2></div>
               <div className="card dark"><FlowChart base={base} sim={sim} /></div>
             </section>
             <PageNav step={step} onSelect={select} />
           </section>
+        )}
+
+        {step === 'recommendation' && (
+          <section className="page" key="recommendation"><Recommendation /><PageNav step={step} onSelect={select} /></section>
         )}
 
         {step === 'method' && (

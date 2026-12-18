@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { STRATEGIES } from '../lib/model'
+import Icon from './Icons'
 
 const KPIS = [
   ['PUE', 'Power use effectiveness', 'pue', (v) => v.toFixed(2), '', -1],
@@ -10,12 +11,14 @@ const KPIS = [
   ['Heat reused', 'Share of all heat', 'reusedShare', (v) => (v * 100).toFixed(0), '%', 1],
 ]
 
+const KPI_ICONS = { pue: 'pue', wue: 'wue', energy: 'energy', water: 'water', carbon: 'carbon', reusedShare: 'heat' }
+
 export function Kpis({ base, sim }) {
   return (
     <>
       <div className="kpis">
         {KPIS.map(([name, sub, key, f, unit, good]) => (
-          <Kpi key={key} {...{ name, sub, f, unit, good }} b={base?.[key]} s={sim?.[key]} />
+          <Kpi key={key} {...{ name, sub, f, unit, good }} icon={KPI_ICONS[key]} b={base?.[key]} s={sim?.[key]} />
         ))}
       </div>
       <p className="finding" aria-live="polite">{finding(base, sim)}</p>
@@ -80,7 +83,7 @@ function useCount(target) {
   return v
 }
 
-function Kpi({ name, sub, f, unit, good, b, s }) {
+function Kpi({ name, sub, f, unit, good, icon, b, s }) {
   const main = s ?? b
   const v = useCount(main)
   const both = b != null && s != null
@@ -92,7 +95,7 @@ function Kpi({ name, sub, f, unit, good, b, s }) {
     <div className="kpi">
       <Meter diff={both && !flat ? diff : 0} tone={tone} on={both} pts={pts} />
       <div>
-        <h3>{name}</h3><small>{sub}</small>
+        <h3><Icon name={icon} />{name}</h3><small>{sub}</small>
         <div className={'num' + (main == null ? ' blank' : '')}>{main == null ? '–' : f(v)}<i>{unit}</i></div>
         <div className="vs">
           {both ? <><b className={tone}>{flat ? 'Same as' : tone === 'good' ? 'Better than' : 'Worse than'}</b> <span>baseline {f(b)}{pts && '%'}</span></>

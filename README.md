@@ -6,7 +6,7 @@
 
 **[Open the live dashboard →](https://sayalilamne.com/data-center-energy-dashboard/)**
 
-An interactive model of a 100 MW AI data center in California. Choose a baseline design and a simulation, then compare how each one moves electricity, cooling water and heat through the campus, from the utility connection down to the chips and back out.
+**A design screening tool for data center developers and sustainability teams**, built on an interactive model of a 100 MW AI data center in California. Choose a baseline design and a simulation, then compare how each one moves electricity, cooling water and heat through the campus, from the utility connection down to the chips and back out. A decision memo then sets out the recommended design and what delivering it would take.
 
 **The short answer:** for AI training in San Jose, moving from air cooling to direct-to-chip liquid cooling cuts facility power by 25 MW (18%) and cooling water by 39%, and makes 20 MW of heat available for reuse. Adding a dry cooler removes a further 94% of the water, for 1.6 MW more power.
 
@@ -32,6 +32,9 @@ Cooling is the largest load after the servers and the main use of water. The coo
 | Sustainability lead | What do water use, carbon and heat reuse look like for each design? | Water, carbon and heat reuse charts |
 | Site selection and energy team | How do climate zone and power mix change the result? | Inputs bar, carbon chart |
 | Program manager | Where does the power go, and which part of the system drives the difference? | Flowchart, results table |
+| Decision maker | Which design should we build, and what would it take to deliver? | Recommendation & delivery: decision memo, options, owners and timelines |
+
+The **Overview** page states the problem, the target and the solution in one screen. **Recommendation & delivery** turns the results into a one-page decision memo: the options, the recommendation, what to watch, and who owns each workstream.
 
 ## 3. Methodology
 
@@ -80,7 +83,7 @@ The model runs entirely in the browser. There is no server, and nothing a visito
 ```
 src/lib/model.js        Scenario model and reference tables, with no user interface code
 src/lib/flow.js         Flowchart layout: boxes, lines and the value each line carries
-src/components/         Navigation, inputs, executive summary, charts and flowchart
+src/components/         Navigation, inputs, charts, flowchart, and the Overview and Recommendation pages
 src/App.jsx             Pages and routing
 tests/                  Model and flowchart tests (Node test runner)
 validation/             Cross-check against the Excel workbook (Python, pytest)
@@ -110,6 +113,8 @@ All four cooling strategies under the base conditions: AI training in San Jose, 
 - **Heat rejection matters most for water.** With direct-to-chip, swapping the evaporative tower for a dry cooler cuts water from 153 to 10 million gallons a year, and raises PUE only from 1.15 to 1.16.
 - **Climate matters.** The same design in Palm Springs instead of San Jose uses about 45% more water per kWh (WUE 1.05 against 0.72).
 - **Workload matters.** A mixed cloud workload has a PUE of 1.28 against 1.15 for AI training, because of its higher PUE floor.
+
+**Recommendation** (from the decision memo on the dashboard): design around direct-to-chip liquid cooling with an adiabatic dry cooler, and line up a buyer for the heat. Against air cooling, that uses 23.8 MW less power and 96% less water (253 → 10 million gallons a year). Immersion saves a further 7 MW but is less mature to operate, so pilot it in one hall first. Every number on the Overview and Recommendation pages is computed from the model, so they cannot drift from the results.
 
 ![Flowchart tracing power from the utility to the processors, cooling water through the plant, and heat back out to reuse or rejection](docs/images/flowchart.png)
 
@@ -144,10 +149,11 @@ In total, 11 JavaScript tests and 31 Python checks run on every push. To confirm
 
 A two-minute tour:
 
-1. Open **Dashboard** and select **Try an example**. It compares air cooling (baseline) with direct-to-chip cooling (simulation).
+1. Start on **Overview** for the problem, the target and the solution, then open **Dashboard** and select **Try an example**. It compares air cooling (baseline) with direct-to-chip cooling (simulation).
 2. On the **Simulation** tab, change **Heat rejection** to **Adiabatic dry cooler**. Its water drops from 153 to about 10 million gallons a year.
 3. Change **Climate zone** to **Palm Springs**, then back.
 4. In the **Flowchart**, highlight **Heat** and select any box for what it does and how the two scenarios compare.
+5. Open **Recommendation & delivery** for the decision memo: the options, the recommendation, and who owns each workstream.
 
 To run it on your computer (Node 22 recommended):
 
