@@ -10,7 +10,7 @@
 export const IT_MW = 100
 const HOURS = 8760
 const LITERS_PER_GALLON = 3.78541
-const GRID_CO2 = 0.225 // kg per kWh, CAISO annual average
+const GRID_CO2 = 0.225 // kg CO2 per kWh: EPA eGRID2022, CAMX (California) subregion, 497.4 lb/MWh
 const XFMR_LOSS = 0.005
 const LVSW_LOSS = 0.002
 const UPS_LOSS = 0.02
@@ -96,9 +96,10 @@ export function withStrategy(scenario, strategy) {
 export const mixKey = (s) =>
   Object.keys(MIXES).find((k) => MIXES[k].solar === s.solar && MIXES[k].battery === s.battery) ?? 'custom'
 
-// Share of heat rejected in the base case. Reused heat does not need evaporating, so WUE scales
-// with this share and equals the workbook's value exactly in the base case.
-const BASE_REJECTED_SHARE = 1 - 20 / 114.5803
+// Share of heat rejected in the base case (direct-to-chip, San Jose, AI training, 99.99%, evaporative):
+// 20 MW reused of 114.5832 MW total (workbook 'Electricity Flow'!C37). Reused heat does not need
+// evaporating, so WUE scales with this share and equals the workbook's value exactly in the base case.
+const BASE_REJECTED_SHARE = 1 - 20 / 114.5832488
 
 export function compute(s) {
   if (!s.strategy) return null

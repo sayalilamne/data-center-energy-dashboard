@@ -35,7 +35,7 @@ This is a steady-state model of a 100 MW AI data center in California. It is bui
 | WUE | Heat rejection base × climate × strategy factor × share of heat rejected, relative to the base case |
 | Annual electricity | Total power × utilization × 8,760 hours |
 | Annual water | WUE × annual IT energy |
-| Carbon | Grid share of electricity × 0.225 kg CO₂ per kWh |
+| Carbon | Grid share of electricity × 0.225 kg CO₂ per kWh (EPA eGRID2022, California CAMX subregion: 497.4 lb/MWh) |
 | Heat rejected | Total power − heat reused |
 
 ## Worked example: direct-to-chip in San Jose
@@ -75,20 +75,22 @@ The dashboard uses the stricter version: it counts only heat captured by the coo
 ## Limitations
 
 - Results are annual averages. Hourly weather, load and grid carbon are not modeled.
-- The strategy adjustments, heat reuse limits, processor mix and split between heat uses are illustrative assumptions.
-- Battery power counts as carbon-free, which assumes it is charged from solar.
+- PUE is calculated at full design load and applied to the whole year. Real sites run slightly less efficiently at part load, so annual energy is a little optimistic.
+- The strategy adjustments, heat reuse limits, processor mix (GPU 55%, TPU 15%, CPU 12%, other ASICs 8%, other parts 6%, fans 4%) and split between heat uses are illustrative assumptions.
+- Solar and battery are shares of annual electricity, not equipment sizes. 30% of 923 GWh a year would need more than 100 MW of solar panels, so at this scale most of it would be contracted off-site rather than built on the campus.
+- Battery power counts as carbon-free, which assumes it is charged from solar. Round-trip losses are not counted, and the battery share is an annual average rather than a dispatch profile.
 - The model does not check whether a workload's rack density suits the chosen cooling strategy.
 - Line thickness in the flowchart is illustrative.
 - Costs, construction time and embodied carbon are outside the scope.
 
 ## Sources
 
-- ASHRAE TC 9.9: Thermal Guidelines; Liquid Cooling Guidelines (2021)
-- Lawrence Berkeley National Laboratory: United States Data Center Energy Usage Report (2016)
-- The Green Grid: PUE and WUE metric white papers
+- ASHRAE TC 9.9: Thermal Guidelines for Data Processing Environments, 5th edition (2021); Liquid Cooling Guidelines for Datacom Equipment Centers, 2nd edition (2014)
+- Lawrence Berkeley National Laboratory: United States Data Center Energy Usage Report (2016), the source of the overhead split; 2024 update (Shehabi et al., LBNL-2001637) for context
+- The Green Grid: WP#49, PUE: A Comprehensive Examination of the Metric (2012); WP#35, Water Usage Effectiveness (2011)
 - Uptime Institute: Tier Standard: Topology
-- CAISO fuel mix and US EPA eGRID emission factors (2023)
+- US EPA: eGRID2022, CAMX subregion CO₂ output rate of 497.4 lb/MWh (released January 2024)
 - California Energy Commission: Building Climate Zones
-- RenewIT Project: Green Data Centres (2016)
+- RenewIT Project (EU FP7, project 608679): renewable energy and heat reuse in data centres (2016)
 
 The workbook lists the source for each input on its Assumptions and References sheets.

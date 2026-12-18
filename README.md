@@ -1,69 +1,177 @@
 # Energy & Resource Flow Dashboard
 
-**How does the choice of cooling change the power, water and heat of a 100 MW AI data center?**
+**How much power, water and carbon does a cooling decision lock in for an AI data center?**
 
-This interactive dashboard compares two cooling designs side by side, from the utility connection to the chip and back out as heat.
+[![Cover image showing the dashboard's executive summary, comparing air cooling with direct-to-chip liquid cooling](docs/images/cover.png)](https://sayalilamne.com/data-center-energy-dashboard/)
 
 **[Open the live dashboard →](https://sayalilamne.com/data-center-energy-dashboard/)**
 
-![Executive summary comparing direct-to-chip cooling with an air-cooled baseline](docs/images/summary.png)
+An interactive model of a 100 MW AI data center in California. Choose a baseline design and a simulation, then compare how each one moves electricity, cooling water and heat through the campus, from the utility connection down to the chips and back out.
 
-## Example result
+**The short answer:** for AI training in San Jose, moving from air cooling to direct-to-chip liquid cooling cuts facility power by 25 MW (18%) and cooling water by 39%, and makes 20 MW of heat available for reuse. Adding a dry cooler removes a further 94% of the water, for 1.6 MW more power.
 
-Air cooling compared with direct-to-chip liquid cooling, for AI training in San Jose with 100 MW of IT load:
+> An illustrative steady-state model built on published industry ranges, for learning and portfolio use. It is not measured data or a site design.
 
-| | Air cooling | Direct-to-chip | Change |
-|---|---:|---:|---:|
-| Facility power | 140.0 MW | 114.6 MW | −18% |
-| PUE (power use effectiveness) | 1.40 | 1.15 | −18% |
-| WUE (water use effectiveness) | 1.19 L/kWh | 0.72 L/kWh | −39% |
-| Electricity per year | 1,128 GWh | 923 GWh | −18% |
-| Cooling water per year | 253 M gal | 153 M gal | −39% |
-| Carbon from grid power per year | 140 kt CO₂ | 114 kt CO₂ | −18% |
-| Heat reused | 0% | 17% | +17 points |
+**Contents:** [Business problem](#1-business-problem) · [Use case](#2-use-case) · [Methodology](#3-methodology) · [Data sources](#4-data-sources) · [Technical architecture](#5-technical-architecture) · [Results](#6-results) · [Validation](#7-validation) · [Limitations](#8-limitations) · [Live demo](#9-live-demo) · [Roadmap](#10-future-roadmap)
 
-These are modeled results, not measurements. The direct-to-chip case assumes that 25% of the captured heat finds a use nearby.
+## 1. Business problem
 
-## What you can do
+US data centers used about 176 TWh in 2023, 4.4% of the country's electricity, and Lawrence Berkeley National Laboratory projects 6.7% to 12% by 2028. AI training sites are the fastest-growing part of that load.
 
-- **Set two scenarios.** Choose the cooling strategy, climate zone, workload, reliability, heat rejection and power mix for each one.
-- **See the trade-offs.** Six key metrics and six charts update as you change the inputs.
-- **Trace the flows.** Follow electricity, cooling water and heat through each stage, then select any box to see what it does.
+Cooling is the largest load after the servers and the main use of water. The cooling design is chosen early, before a site is built, and then fixes the facility's power, water and carbon for years. A team choosing it needs to answer three questions:
 
-![Charts comparing power, water, heat reuse and carbon](docs/images/results.png)
+- **Which cooling design?** How much power and water does each option use for the same computing?
+- **Where?** How much does climate change the answer?
+- **What trade-off?** When saving water costs power, or reusing heat needs a buyer, which matters more for this site?
 
-![Flowchart of electricity, water and heat through the facility](docs/images/flowchart.png)
+## 2. Use case
 
-## How the model works
+| Who | Question they bring | Where to look |
+|---|---|---|
+| Design or engineering lead | Which cooling strategy and heat rejection method fit this workload? | Executive summary, energy and water trade-off chart |
+| Sustainability lead | What do water use, carbon and heat reuse look like for each design? | Water, carbon and heat reuse charts |
+| Site selection and energy team | How do climate zone and power mix change the result? | Inputs bar, carbon chart |
+| Program manager | Where does the power go, and which part of the system drives the difference? | Flowchart, results table |
 
-The model follows one rule: **every megawatt of electricity that enters leaves as heat**, either reused or rejected outdoors.
+## 3. Methodology
 
-1. Start with 100 MW at the servers.
-2. Work back through each electrical stage to find the power the site must draw.
-3. Add cooling power, based on workload, climate, reliability and heat rejection method.
-4. Track where the heat goes, and the water needed to reject it.
+The model starts from 100 MW of IT load and works outwards: it adds the cooling and building load, works back through each electrical stage to the utility, then follows all of that electricity out as heat.
 
-See the [methodology](docs/METHODOLOGY.md) for equations, assumptions and limitations. The [Excel workbook](workbook/DataCenter_Flow_Model.xlsx) holds the direct-to-chip case with live formulas and sources.
-
-## Run it locally
-
-Built with React and Vite. The charts are hand-built SVG, and the moving flow is drawn on canvas, with no chart library.
-
-```bash
-npm install
-npm run dev
+```mermaid
+flowchart LR
+  A[100 MW IT load] --> B[Cooling and<br/>building load]
+  A --> C[Electrical losses,<br/>stage by stage]
+  B --> D[Total facility power<br/>and PUE]
+  C --> D
+  D --> E[Annual energy<br/>and carbon]
+  D --> F[Heat: reused<br/>or rejected]
+  F --> G[Water: WUE and<br/>annual gallons]
 ```
 
-| Path | What it holds |
+1. **Cooling and building load.** `IT × [(PUE floor − 1 + strategy offset) × climate × heat rejection + standby loss]`. The PUE floor comes from the workload; the climate and heat rejection factors scale it.
+2. **Electrical losses.** Working back from the servers: rack PDU 1%, UPS 2% × reliability factor, low-voltage switchgear 0.2%, transformer 0.5%.
+3. **PUE.** Total facility power ÷ IT power.
+4. **Heat.** Every megawatt that enters leaves as heat. Reused heat is the chosen share of the heat captured by liquid; the rest is rejected outdoors.
+5. **Water.** WUE = heat rejection base × climate × strategy factor, scaled by the share of heat rejected. Annual water = WUE × annual IT energy.
+6. **Energy and carbon.** Total power × utilization × 8,760 hours. Carbon = grid share of that energy × 0.225 kg CO₂/kWh.
+
+The full equations, a worked example and the differences from the workbook are in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+
+## 4. Data sources
+
+The engineering reference is [workbook/DataCenter_Flow_Model.xlsx](workbook/DataCenter_Flow_Model.xlsx). Every result in it is a live formula, and every input has a source on its Assumptions and References sheets.
+
+| Input | Value | Basis | Source |
+|---|---|---|---|
+| IT load | 100 MW | Design choice | |
+| Grid carbon intensity | 0.225 kg CO₂/kWh | Published | US EPA eGRID2022, California (CAMX) subregion, 497.4 lb/MWh |
+| Electrical losses | 0.5%, 0.2%, 2%, 1% | Representative | Reference utility-to-rack power-flow diagram |
+| PUE floor and utilization by workload | 1.10 to 1.25; 55% to 92% | Representative | ASHRAE TC 9.9; LBNL data center benchmarking |
+| Climate multipliers, 6 California zones | 0.85 to 1.30 | Representative | California Energy Commission Building Climate Zones |
+| Heat rejection | WUE base 0.8 (tower), 0.05 (dry cooler) | Representative | The Green Grid WUE paper; ASHRAE TC 9.9 |
+| Reliability tiers | Standby 1.0% to 2.2%; UPS factor 1.05 to 1.18 | Representative | Uptime Institute Tier Standard: Topology |
+| Cooling strategy PUE and WUE | Air 1.40, rear-door 1.25, direct-to-chip 1.15, immersion 1.06 | Representative | Industry ranges; see the comparison table on the dashboard |
+| Heat reuse, processor mix, heat end-use split | 25% default; GPU 55%, TPU 15%… | Illustrative | My assumptions, flagged as such in the app |
+
+## 5. Technical architecture
+
+The model runs entirely in the browser. There is no server, and nothing a visitor enters leaves their device.
+
+```
+src/lib/model.js        Scenario model and reference tables, with no user interface code
+src/lib/flow.js         Flowchart layout: boxes, lines and the value each line carries
+src/components/         Navigation, inputs, executive summary, charts and flowchart
+src/App.jsx             Pages and routing
+tests/                  Model and flowchart tests (Node test runner)
+validation/             Cross-check against the Excel workbook (Python, pytest)
+scripts/                Exports the model's results for the cross-check
+workbook/               Engineering reference model in Excel
+docs/                   Methodology and README images
+```
+
+**Built with** React 18 and Vite, with hand-built SVG charts and no charting library. Python, openpyxl and pytest are used for validation. GitHub Actions runs every test on each push to `main` and publishes to GitHub Pages only if they pass.
+
+## 6. Results
+
+All four cooling strategies under the base conditions: AI training in San Jose, 99.99% reliability, evaporative tower, 30% solar and 15% battery.
+
+| Strategy | Total power | PUE | WUE (L/kWh) | Electricity (GWh/yr) | Water (M gal/yr) | Carbon (kt CO₂/yr) | Heat reused |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Air | 140.0 MW | 1.40 | 1.19 | 1,128 | 253 | 140 | 0% |
+| Rear-door heat exchanger | 125.0 MW | 1.25 | 0.92 | 1,007 | 196 | 125 | 8% |
+| Direct-to-chip liquid | 114.6 MW | 1.15 | 0.72 | 923 | 153 | 114 | 17% |
+| Immersion | 107.3 MW | 1.07 | 0.24 | 865 | 51 | 107 | 31% |
+
+![Simulation results comparing air cooling (crimson) with direct-to-chip cooling (blue): total power, where the extra power goes, water, heat reuse, carbon and the energy and water trade-off](docs/images/results.png)
+
+**What the model shows:**
+
+- **Cooling drives the difference.** Moving from air to direct-to-chip cuts cooling power from 35.5 MW to 10.3 MW. Electrical losses barely change.
+- **Heat rejection matters most for water.** With direct-to-chip, swapping the evaporative tower for a dry cooler cuts water from 153 to 10 million gallons a year, and raises PUE only from 1.15 to 1.16.
+- **Climate matters.** The same design in Palm Springs instead of San Jose uses about 45% more water per kWh (WUE 1.05 against 0.72).
+- **Workload matters.** A mixed cloud workload has a PUE of 1.28 against 1.15 for AI training, because of its higher PUE floor.
+
+![Flowchart tracing power from the utility to the processors, cooling water through the plant, and heat back out to reuse or rejection](docs/images/flowchart.png)
+
+## 7. Validation
+
+| Layer | What it does |
 |---|---|
-| `src/lib/model.js` | Reference tables and calculations |
-| `src/lib/flow.js` | Flowchart layout and descriptions |
-| `src/components/` | Inputs, summary, charts and flowchart |
-| `docs/` | Methodology and screenshots |
-| `workbook/` | Excel model |
+| Known answers from the workbook | In the base case, the model matches the Excel workbook on 21 results (total power, PUE, WUE, each electrical loss, power mix, annual energy, carbon, water, evaporation and blowdown) to within one part in a million |
+| Physical invariants | 12,528 input combinations, every dropdown at the ends and middle of its sliders. Power, heat, supply and water must each balance; PUE must stay between 1 and 2; nothing may be negative |
+| Direction of each input | More liquid cooling lowers PUE; reusing heat lowers WUE; a dry cooler saves water and costs power; hotter climates and higher reliability tiers add power |
+| Flowchart | Every line joins real boxes, and the boxes balance: what flows into each one flows out, in 132 scenarios |
+| Workbook cross-check (Python) | 31 checks. The workbook has no error values or missing results, its reference tables match the dashboard's exactly, and the documented heat accounting difference holds |
 
-Every push to `main` deploys to GitHub Pages.
+In total, 11 JavaScript tests and 31 Python checks run on every push. To confirm the tests have teeth, I planted bugs, such as a 0.6% transformer loss instead of 0.5%. Each planted bug failed several tests.
 
-## Author
+**What the tests cannot prove.** They confirm the code matches the workbook and obeys physics. They cannot confirm the representative input values. That is why each input is labelled published, representative or illustrative, above and in the workbook.
 
-Sayali Lamne · [sayalilamne.com](https://sayalilamne.com/)
+**One intended difference.** The workbook counts 97% of IT power as server heat and reports 28.3 MW recoverable. The dashboard balances all electricity against heat and reports 20.0 MW reused. A test pins this difference so that it stays documented. See [Dashboard and workbook](docs/METHODOLOGY.md#dashboard-and-workbook).
+
+## 8. Limitations
+
+- **Annual averages.** Hourly weather, load and grid carbon are not modeled, and PUE is calculated at full design load. Real sites are slightly less efficient at part load.
+- **Solar and battery are energy shares, not equipment.** 30% of 923 GWh would need more than 100 MW of solar panels, so most of it would be contracted off-site. Battery power is assumed to be charged from solar, with no round-trip losses.
+- **One technology in the workbook.** The workbook models direct-to-chip cooling. The other three strategies are calibrated to land on their representative values under the base conditions.
+- **Illustrative splits.** Heat reuse limits, the processor mix and the split between heat uses are assumptions, and reused heat assumes there is a buyer for it.
+- **No design checks.** The model does not check whether a workload's rack density suits the cooling strategy.
+- **Out of scope.** Costs, construction time and embodied carbon.
+
+## 9. Live demo
+
+**[sayalilamne.com/data-center-energy-dashboard](https://sayalilamne.com/data-center-energy-dashboard/)**
+
+A two-minute tour:
+
+1. Open **Dashboard** and select **Try an example**. It compares air cooling (baseline) with direct-to-chip cooling (simulation).
+2. On the **Simulation** tab, change **Heat rejection** to **Adiabatic dry cooler**. Its water drops from 153 to about 10 million gallons a year.
+3. Change **Climate zone** to **Palm Springs**, then back.
+4. In the **Flowchart**, highlight **Heat** and select any box for what it does and how the two scenarios compare.
+
+To run it on your computer (Node 22 recommended):
+
+```bash
+npm ci
+npm run dev        # http://localhost:5173/data-center-energy-dashboard/
+npm test           # model and flowchart tests
+```
+
+To repeat the workbook cross-check (Python 3.9 or later):
+
+```bash
+pip install -r validation/requirements.txt
+npm run validate
+```
+
+## 10. Future roadmap
+
+1. Hourly simulation with typical-year weather and CAISO hourly grid carbon
+2. Part-load PUE curves, so annual energy reflects real utilization
+3. Cost of each design: build cost, energy and water bills, and a payback view
+4. Rack density checks for each cooling strategy
+5. Other US regions and grids
+
+---
+
+© Sayali Lamne. Code is shared for review. Please ask before reusing the model.

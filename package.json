@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test \"tests/*.test.js\"",
+    "validate": "node scripts/export-results.mjs && python3 -m pytest validation -q"
   },
   "dependencies": {
     "react": "^18.3.1",

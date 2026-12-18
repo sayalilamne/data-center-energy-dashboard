@@ -1,7 +1,7 @@
 // Flow chart geometry and content. Laid out after the reference power-flow diagram (five levels,
 // electricity and cooling water run down, heat runs back up). Not a Sankey: every box has a fixed
 // place, and only line thickness changes. Coordinates are in a 1500 × 1460 space.
-import { CHIPS, REUSE_SPLIT } from './model'
+import { CHIPS, REUSE_SPLIT } from './model.js'
 
 export const W = 1500
 export const H = 1460
@@ -29,11 +29,13 @@ const tGal = (v) => (v > 0.001 ? 2.4 + v * 0.05 : 0)
 const tLoop = (v) => (v > 0.001 ? 2.4 + v * 0.05 : 0)
 
 const wet = (r) => r.liquid > 0
+// TPUs are ASICs too, so the remaining custom chips are labelled 'Other ASIC'.
+const CHIP_LABELS = { ASIC: 'Other ASIC', MPU: 'Other parts', Fans: 'Server fans' }
 
 // id: x, y, width, label, value(r), description, used(r)
 export const NODES = {
-  solar: [200, 60, 128, 'On-site solar', (r) => mw(r.solar), 'Daytime generation on the campus.'],
-  ess: [345, 60, 128, 'Battery storage', (r) => mw(r.battery), 'Stored energy discharged to support the site.'],
+  solar: [200, 60, 128, 'Solar', (r) => mw(r.solar), 'Solar share of annual electricity, shown as an average. At this scale most of it would be contracted off-site; the chart joins it to the bus for simplicity.'],
+  ess: [345, 60, 128, 'Battery storage', (r) => mw(r.battery), 'Battery share of annual electricity, shown as an average. Assumed to be charged from solar; round-trip losses are not modeled.'],
   grid: [490, 60, 128, 'Utility grid', (r) => mw(r.grid), 'Power from the California grid over high-voltage transmission.'],
   gen: [635, 60, 128, 'Generator', () => 'Standby · 0 MW', 'Backup only. It is sized by the reliability tier and does not run in this model.'],
   pvinv: [200, 138, 128, 'PV inverter', null, 'Converts solar DC power to AC.'],
@@ -57,7 +59,7 @@ export const NODES = {
   rpduB: [355, 1000, 128, 'Rack PDU B', null, 'Rack power distribution. 1% is lost as heat.'],
   psu: [285, 1132, 176, 'Server power supply', (r) => mw(r.it), 'The 100 MW of IT load. Storage, network cards and memory are included in this figure.'],
   mobo: [285, 1205, 176, 'Motherboard', null, 'Delivers power to every processor.'],
-  ...Object.fromEntries(Object.keys(CHIPS).map((k, i) => ['chip' + k, [160 + i * 94, 1325, 84, k === 'Fans' ? 'Server fans' : k, () => mw(CHIPS[k] * 100),
+  ...Object.fromEntries(Object.keys(CHIPS).map((k, i) => ['chip' + k, [160 + i * 94, 1325, 84, CHIP_LABELS[k] ?? k, () => mw(CHIPS[k] * 100),
     'Share of IT power is an illustrative AI-training mix. Every MW used here becomes heat.']])),
   water: [860, 60, 168, 'Water source', (r) => gal(r.water), 'Makeup water for heat rejection, per year.'],
   pump: [860, 495, 160, 'On-site pump', null, 'Delivers makeup water to the cooling plant.'],

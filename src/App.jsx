@@ -74,7 +74,7 @@ export default function App() {
           <section className="page" key="scope">
             <div className="page-head"><h2 className="page-title">Scope and assumptions<Info text="What the model covers, what it holds fixed and how far its numbers can be trusted." /></h2></div>
             <div className="cols g-3">
-              <div className="card"><h3>What is covered</h3><p>Everything from the utility connection and on-site power to the processors, then the heat and water leaving the campus.</p></div>
+              <div className="card"><h3>What is covered</h3><p>Everything from the utility connection and power sources to the processors, then the heat and water leaving the campus.</p></div>
               <div className="card"><h3>What stays fixed</h3><p><span className="hi">100 MW</span> of IT load in California on the CAISO grid. Every megawatt of electricity that enters leaves as heat, either reused or rejected outdoors.</p></div>
               <div className="card"><h3>What it is</h3><p>An illustrative steady-state model built on published industry ranges. It is not measured data or a site design.</p></div>
             </div>
@@ -107,7 +107,7 @@ export default function App() {
               <div className="card"><h3>PUE</h3><p>Total facility power ÷ IT power. Cooling power scales with workload, climate and heat rejection method. Electrical losses are added stage by stage.</p></div>
               <div className="card"><h3>WUE</h3><p>Annual cooling water ÷ annual IT energy. It falls when more heat is reused, because less has to be evaporated.</p></div>
               <div className="card"><h3>Heat</h3><p>Total electricity = heat reused + heat rejected. Reused heat is the chosen share of the heat captured.</p></div>
-              <div className="card"><h3>Carbon</h3><p>Grid electricity × <span className="hi">0.225 kg CO₂ per kWh</span>. Solar and battery power count as carbon-free.</p></div>
+              <div className="card"><h3>Carbon</h3><p>Grid share of annual electricity × <span className="hi">0.225 kg CO₂ per kWh</span>, the EPA eGRID rate for California. Solar and battery shares count as carbon-free.</p></div>
             </div>
             <div className="card gap">
               <h3>Cooling strategies compared</h3>
@@ -134,6 +134,8 @@ export default function App() {
                 <h3>Limitations</h3>
                 <ul className="list">
                   <li>Results are annual averages. Hourly weather, load and grid carbon are not modeled.</li>
+                  <li>PUE is calculated at full design load and applied to the whole year. Real sites are a little less efficient at part load.</li>
+                  <li>Solar and battery are shares of annual electricity, not equipment sizes. At 30% of a 100 MW campus, most solar would be contracted off-site. Battery power is assumed to be charged from solar, with no round-trip losses.</li>
                   <li>The source workbook models direct-to-chip cooling. The other three strategies are scaled from it to match the comparison table.</li>
                   <li>Heat reuse limits, the processor mix and the split between heat uses are illustrative assumptions.</li>
                   <li>The model does not check whether a workload’s rack density suits the chosen cooling strategy.</li>
@@ -143,13 +145,13 @@ export default function App() {
               <div className="card">
                 <h3>Sources</h3>
                 <ul className="list src">
-                  <li><b>ASHRAE TC 9.9</b> Thermal Guidelines; Liquid Cooling Guidelines (2021)</li>
-                  <li><b>Lawrence Berkeley National Laboratory</b> US Data Center Energy Usage Report (2016)</li>
-                  <li><b>The Green Grid</b> PUE and WUE metric white papers</li>
+                  <li><b>ASHRAE TC 9.9</b> Thermal Guidelines, 5th edition (2021); Liquid Cooling Guidelines, 2nd edition (2014)</li>
+                  <li><b>Lawrence Berkeley National Laboratory</b> US Data Center Energy Usage Reports (2016, 2024)</li>
+                  <li><b>The Green Grid</b> WP#49 PUE (2012); WP#35 WUE (2011)</li>
                   <li><b>Uptime Institute</b> Tier Standard: Topology</li>
-                  <li><b>CAISO and US EPA</b> Grid fuel mix; eGRID emission factors (2023)</li>
+                  <li><b>US EPA</b> eGRID2022, California (CAMX) subregion emission rate (published 2024)</li>
                   <li><b>California Energy Commission</b> Building Climate Zones</li>
-                  <li><b>RenewIT Project</b> Green Data Centres (2016)</li>
+                  <li><b>RenewIT Project</b> EU FP7, renewable energy and heat reuse in data centres (2016)</li>
                 </ul>
                 <p className="links"><a className="btn" href={REPO} target="_blank" rel="noopener">View the code on GitHub <span className="arr" aria-hidden="true">↗</span></a></p>
               </div>

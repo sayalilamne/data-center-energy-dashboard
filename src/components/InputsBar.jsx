@@ -39,7 +39,7 @@ export default function InputsBar({ scenarios, active, setActive, update, onExam
                 disabled={!st || st.capture[1] === 0} onChange={(capture) => set({ capture })} />
               <Slider label="Captured heat reused" value={s.reuse} min={st?.reuse[0] ?? 0} max={st?.reuse[1] ?? 100}
                 disabled={!st} onChange={(reuse) => set({ reuse })} />
-              <Slider label="On-site solar" value={s.solar} min={0} max={60} onChange={(solar) => set({ solar })} />
+              <Slider label="Solar share" value={s.solar} min={0} max={60} onChange={(solar) => set({ solar })} />
               <Slider label="Battery" value={s.battery} min={0} max={40} onChange={(battery) => set({ battery })} />
             </div>
           </div>
