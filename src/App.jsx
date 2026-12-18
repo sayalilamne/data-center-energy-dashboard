@@ -44,7 +44,7 @@ export default function App() {
         <header className="hero">
           <div className="wrap">
             <div>
-              <h1>Energy &amp; Resource Flow Dashboard</h1>
+              <h1>Data Center Energy &amp; Resource Flow – Dashboard</h1>
               <p className="sub">100 MW AI data center, California</p>
               <p className="lede">Compare two cooling designs and see how each one changes the power, water and heat moving through the facility.</p>
             </div>

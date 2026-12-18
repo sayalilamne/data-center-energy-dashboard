@@ -1,4 +1,4 @@
-# Energy & Resource Flow Dashboard
+# Data Center Energy & Resource Flow – Dashboard
 
 **How much power, water and carbon does a cooling decision lock in for an AI data center?**
 
